@@ -17,7 +17,7 @@ Works in the terminal and in the desktop app's Code tab.
 Run in a terminal Claude Code session:
 
 ```
-/plugin install usage-bar --marketplace Zwylair/claude-usage-bar
+/plugin install usage-bar --marketplace zwylair/claude-usage-bar
 ```
 
 Answer `y` to add the marketplace, then pick the **user** scope so it loads in every session.
