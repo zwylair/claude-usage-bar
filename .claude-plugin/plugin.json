@@ -1,6 +1,6 @@
 {
   "name": "usage-bar",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Compact rate-limit (5h / weekly) meters above the prompt",
   "types": "./types/index.d.ts",
   "author": {

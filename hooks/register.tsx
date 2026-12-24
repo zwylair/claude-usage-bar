@@ -6,7 +6,7 @@ import type { Limit, Limits } from '../types'
 const limits = atom({ plugin: 'usage-bar', key: 'limits' } as const, [] as Limits)
 const tick = atom({ plugin: 'usage-bar', key: 'tick' } as const, 0)
 
-const LIMIT_CELLS = 12
+const MIN_LIMIT_CELLS = 32
 const LABELS: Record<string, string> = { five_hour: '5h', seven_day: '7d', spend_limit: '$' }
 const ORDER = ['five_hour', 'seven_day', 'spend_limit']
 
@@ -38,10 +38,8 @@ function formatLeft(resetsAt: string | undefined, now: number): string | null {
 
 // ---------- meter math ----------
 
-export function meterCells(percent: number): number {
-  const clamped = Math.min(100, Math.max(0, percent))
-
-  return Math.round((clamped / 100) * LIMIT_CELLS)
+export function meterWidth(percent: number): string {
+  return `${Math.round(Math.min(100, Math.max(0, percent)))}%`
 }
 
 export function sortLimits(list: Limits): Limits {
@@ -88,22 +86,31 @@ export const register: Register = on => {
     const now = await $.clock.now()
 
     const { Box, Text } = $.ui.resolve(e)
+    const isTerminal = e.surface === 'terminal'
+    const height = isTerminal ? 1 : 0.3
+    const track = isTerminal ? 'userMessageBackground' : 'promptBorder'
 
     return (
-      <Box flexDirection="row" flexWrap="wrap" columnGap={3}>
+      <Box flexDirection="row" flexWrap="wrap" columnGap={3} width="100%">
         {list.map(limit => {
-          const filled = meterCells(limit.percentUsed)
           const left = formatLeft(limit.resetsAt, now)
           const label = LABELS[limit.kind] ?? limit.kind
           const color = levelColor(limit.percentUsed)
 
           return (
-            <Box key={limit.kind} flexDirection="row" gap={1}>
+            <Box
+              key={limit.kind}
+              flexDirection="row"
+              alignItems="center"
+              gap={1}
+              flexGrow={1}
+              width={0}
+              minWidth={MIN_LIMIT_CELLS}
+            >
               <Text color="inactive">{label}</Text>
-              <Text>
-                <Text color={color}>{'━'.repeat(filled)}</Text>
-                <Text color="subtle">{'━'.repeat(LIMIT_CELLS - filled)}</Text>
-              </Text>
+              <Box flexGrow={1} height={height} backgroundColor={track}>
+                <Box width={meterWidth(limit.percentUsed)} height={height} backgroundColor={color} />
+              </Box>
               <Text color={color}>{`${Math.round(limit.percentUsed)}%`}</Text>
               {left && <Text color="inactive">{`· ${left}`}</Text>}
             </Box>

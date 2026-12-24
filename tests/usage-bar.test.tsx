@@ -1,7 +1,7 @@
 import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
-import { levelColor, meterCells, sortLimits } from '../hooks/register'
+import { levelColor, meterWidth, sortLimits } from '../hooks/register'
 
 const BAND = {
   component: 'AbovePrompt',
@@ -31,9 +31,9 @@ function engineBottom(on: On) {
 }
 
 test('meter math clamps and rounds', async () => {
-  expect(meterCells(0)).toBe(0)
-  expect(meterCells(50)).toBe(6)
-  expect(meterCells(140)).toBe(12)
+  expect(meterWidth(0)).toBe('0%')
+  expect(meterWidth(18.4)).toBe('18%')
+  expect(meterWidth(140)).toBe('100%')
 })
 
 test('green below 70%, yellow below 90%, red from there', async () => {
